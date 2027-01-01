@@ -8,6 +8,7 @@ import {
 
 import { api } from "../services/api";
 import type { Extraction } from "../types";
+import GmailPanel from "./GmailPanel";
 
 const MAX_UPLOAD_MB = 300;
 const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
@@ -23,7 +24,7 @@ export default function UploadPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState("");
-  const [source, setSource] = useState<"file" | "url">("file");
+  const [source, setSource] = useState<"file" | "url" | "gmail">("file");
   const [sourceUrl, setSourceUrl] = useState("");
 
   async function process() {
@@ -100,7 +101,7 @@ export default function UploadPanel({
       <h2>Extract artwork catalogue</h2>
 
       <p className="muted">
-        Upload a PDF or enter a PDF/webpage link
+        Upload a PDF, enter a link, or import a PDF directly from Gmail
       </p>
 
       <div className="source-tabs" role="tablist">
@@ -124,9 +125,21 @@ export default function UploadPanel({
         >
           From link
         </button>
+        <button
+          type="button"
+          className={source === "gmail" ? "active" : ""}
+          onClick={() => {
+            setSource("gmail");
+            setError("");
+          }}
+        >
+          From Gmail
+        </button>
       </div>
 
-      {source === "url" ? (
+      {source === "gmail" ? (
+        <GmailPanel onComplete={onComplete} />
+      ) : source === "url" ? (
         <div className="url-input-wrap">
           <input
             className="url-input"
@@ -178,28 +191,32 @@ export default function UploadPanel({
         </div>
       )}
 
-      {error && <div className="error">{error}</div>}
+      {source !== "gmail" && (
+        <>
+          {error && <div className="error">{error}</div>}
 
-      {busy && (
-        <div className="progress">
-          <LoaderCircle className="spin" />
-          <span>{step}</span>
-        </div>
+          {busy && (
+            <div className="progress">
+              <LoaderCircle className="spin" />
+              <span>{step}</span>
+            </div>
+          )}
+
+          <button
+            className="primary wide"
+            disabled={(source === "file" ? !file : !sourceUrl.trim()) || busy}
+            onClick={process}
+          >
+            {busy
+              ? "Processing catalogue..."
+              : source === "url"
+                ? "Analyze link"
+                : "Analyze PDF"}
+
+            <ArrowRight size={17} />
+          </button>
+        </>
       )}
-
-      <button
-        className="primary wide"
-        disabled={(source === "file" ? !file : !sourceUrl.trim()) || busy}
-        onClick={process}
-      >
-        {busy
-          ? "Processing catalogue..."
-          : source === "url"
-            ? "Analyze link"
-            : "Analyze PDF"}
-
-        <ArrowRight size={17} />
-      </button>
     </section>
   );
 }

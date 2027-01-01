@@ -31,5 +31,17 @@ WEBSITE_API_PAGE_SIZE = int(os.getenv("WEBSITE_API_PAGE_SIZE", "50"))
 WEBSITE_API_NUMERIC_IDS = os.getenv("WEBSITE_API_NUMERIC_IDS", "false").lower() == "true"
 WEBSITE_API_TIMEOUT = float(os.getenv("WEBSITE_API_TIMEOUT", "30"))
 
+# Gmail API OAuth settings (keep credentials.json and token.json strictly local & gitignored)
+GMAIL_CREDENTIALS_FILE = os.getenv("GMAIL_CREDENTIALS_FILE", "credentials.json").strip()
+GMAIL_TOKEN_FILE = os.getenv("GMAIL_TOKEN_FILE", "token.json").strip()
+GMAIL_SCOPES = [
+    scope.strip()
+    for scope in os.getenv(
+        "GMAIL_SCOPES", "https://www.googleapis.com/auth/gmail.readonly"
+    ).split(",")
+    if scope.strip()
+]
+GMAIL_MAX_RESULTS = int(os.getenv("GMAIL_MAX_RESULTS", "20"))
+
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,8 @@
 import axios from "axios";
 import type {
+  GmailImportResponse,
+  GmailSearchResponse,
+  GmailStatus,
   WebsiteApiStatus,
   WebsiteArtwork,
   WebsiteComparisonResponse,
@@ -75,5 +78,51 @@ export async function compareArtworksWithWebsite(
     `/artworks/${pdfId}/compare-website`,
     payload,
   );
+  return response.data;
+}
+
+export async function getGmailStatus(): Promise<GmailStatus> {
+  const response = await api.get<GmailStatus>("/gmail/status");
+  return response.data;
+}
+
+export async function connectGmail(): Promise<GmailStatus> {
+  const response = await api.post<GmailStatus>("/gmail/connect");
+  return response.data;
+}
+
+export async function disconnectGmail(): Promise<{
+  disconnected: boolean;
+  credentials_configured: boolean;
+  connected: boolean;
+  email_address: string | null;
+}> {
+  const response = await api.post("/gmail/disconnect");
+  return response.data;
+}
+
+export async function searchGmailEmails(payload: {
+  subject: string;
+  max_results?: number;
+  has_pdf_only?: boolean;
+}): Promise<GmailSearchResponse> {
+  const response = await api.post<GmailSearchResponse>("/gmail/search", {
+    subject: payload.subject.trim(),
+    max_results: payload.max_results ?? 20,
+    has_pdf_only: payload.has_pdf_only ?? false,
+  });
+  return response.data;
+}
+
+export async function importGmailPdf(payload: {
+  message_id: string;
+  attachment_id: string;
+  filename?: string;
+}): Promise<GmailImportResponse> {
+  const response = await api.post<GmailImportResponse>("/gmail/import-pdf", {
+    message_id: payload.message_id,
+    attachment_id: payload.attachment_id,
+    filename: payload.filename,
+  });
   return response.data;
 }

@@ -159,3 +159,54 @@ export type Extraction = {
     }[];
     warnings: string[];
 };
+
+export type GmailStatus = {
+    credentials_configured: boolean;
+    token_present: boolean;
+    connected: boolean;
+    email_address: string | null;
+    scopes: string[];
+    error: string | null;
+};
+
+export type GmailAttachment = {
+    attachment_id: string;
+    part_id: string;
+    filename: string;
+    mime_type: string;
+    size: number;
+    inline: boolean;
+};
+
+export type GmailMessage = {
+    message_id: string;
+    thread_id: string | null;
+    subject: string;
+    from: string;
+    date: string;
+    snippet: string;
+    attachments: GmailAttachment[];
+    pdf_count: number;
+    exact_subject_match: boolean;
+    match_score: number;
+};
+
+export type GmailSearchResponse = {
+    query: string;
+    searched_subject: string;
+    match_count: number;
+    exact_match_count: number;
+    is_duplicate: boolean;
+    messages: GmailMessage[];
+};
+
+export type GmailImportResponse = {
+    pdf_id: string;
+    filename: string;
+    page_count: number;
+    size: number;
+    status: string;
+    source: string;
+    message_id: string;
+    subject: string;
+};

@@ -11,3 +11,7 @@ venv/
 .pytest_cache/
 .DS_Store
 *.tsbuildinfo
+backend/credentials.json
+backend/token.json
+credentials.json
+token.json
